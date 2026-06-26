@@ -1,0 +1,84 @@
+---
+title: "Some Approaches"
+section: 24.1
+slug: some-approaches
+---
+
+## A first attempt: DataIndexedIntegerSet
+
+Let us begin by considering the following approach. This approach was introduced in [Hashing Video 1](https://youtu.be/rSqSlu8sEkI).
+
+For now, we're only going to try to improve complexity from $$\Theta(logN)$$ to $$\Theta(1)$$. We're going to not worry about comparability. In fact, we're going to only consider storing and searching for `int`s.
+
+Here's an idea: let's create an ArrayList of type `boolean` and size 2 billion. Let everything be false by default.
+
+* The `add(int x)` method simply sets the `x` position in our ArrayList to true. This takes $$\Theta(1)$$ time.
+* The `contains(int x)` method simply returns whether the `x` position in our ArrayList is `true` or `false`. This also takes $$\Theta(1)$$ time!
+
+```
+public class DataIndexedIntegerSet {
+    private boolean[] present;
+
+    public DataIndexedIntegerSet() {
+        present = new boolean[2000000000];
+    }
+
+    public void add(int x) {
+        present[i] = true;
+    }
+
+    public boolean contains(int x) {
+        return present[i];
+    }
+}
+```
+
+There we have it. That's all folks.
+
+Well, not really. What are some potential **issues** with this approach?
+
+* Extremely wasteful. If we assume that a `boolean` takes 1 byte to store, the above needs `2GB` of space per `new DataIndexedIntegerSet()`. Moreover, the user may only insert a handful of items...
+* What do we do if someone wants to insert a `String`? Or other data types?
+  * Let's look at this next. Of course, we may want to insert other things, like `Dog`s. That'll come soon!
+
+## A second attempt: DataIndexedWordSet
+
+Our `DataIndexedIntegerSet` only allowed for integers, but now we want to insert the `String` `"cat"` into it. We'll call our data structure that can insert strings `DataIntexedEnglishWordSet` Here's a crazy idea: let's give every string a number. Maybe "cat" can be `1`, "dog" can be `2` and "turtle" can be `3`.
+
+(The way this would work is –– if someone wanted to add a "cat" to our data structure, we would 'figure out' that the number for "cat" is 1, and then set `present[1]` to be `true`. If someone wanted to ask us if "cat" is in our data structure, we would 'figure out' that "cat" is 1, and check if `present[1]` is true.)
+
+But then if someone tries to insert the word "potatocactus", we don't know what to do. We need to develop a general strategy so that given a string, we can figure out a number representation for it.
+
+Here are the two main strategies we chose to use:
+
+#### Strategy 1: Use the first letter. <a href="#strategy-1-use-the-first-letter" id="strategy-1-use-the-first-letter"></a>
+
+A simple idea is to just use the first character of any given string to convert it to its number representation. However, if someone tried to insert two words with the same first letter, we have a **collision**, which we deal with using the next strategy.
+
+#### Strategy 2: Avoid Collisions. <a href="#strategy-1-use-the-first-letter" id="strategy-1-use-the-first-letter"></a>
+
+There are $$26$$ unique characters in the English lowercase alphabet. We assign each one a number: $$a=1, b=2, ...,z=26$$. Now, we can write any unique lowercase string in **base 26**. (Note that **base 26** simply means that we will use **26** as the multiplier, much like we used **10** and **2** as examples above.)
+
+* $$``cat"=3*26^2+1*26^1+20 * 26^0$$
+
+**This representation gives a unique integer to every English word containing lowercase letters, much like using base 10 gives a unique representation to every number. We are guaranteed to not have collisions.**\
+
+## A third attempt: DataIndexedStringSet
+
+There is a character format called **ASCII**, which has an integer per character. Here, we see that the largest value (i.e., the base/multiplier we need to use) is 126. Let's just do that. The same thing as `DataIndexedEnglishWordSet`, but just with base `126`.
+
+```
+public static int asciiToInt(String s) {
+    int intRep = 0;
+    for (int i = 0; i < s.length(); i += 1) {           
+        intRep = intRep * 126;
+        intRep = intRep + s.charAt(i);
+    }
+    return intRep;
+}
+```
+
+What about adding support for Chinese? The largest possible representation is 40959, so we need to use that as the base.&#x20;
+
+So... to store a 3-character Chinese word, we need an array of size larger than **39 trillion** (with a T)!. This is getting out of hand... so let's explore what we can do to improve this, namely, using hashCode.
+

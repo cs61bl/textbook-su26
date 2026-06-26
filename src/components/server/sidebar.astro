@@ -14,7 +14,7 @@ const groups : Map<String, SidebarGroup> = new Map();
 const items : SidebarItem[] = []
 const paths = (await getCollection('textbook')).map((page) => {
     
-    let chapterName = String(page.data.section).substring(0,1)
+    let chapterName = String(Math.floor(page.data.section))
     let sectionName = String(page.data.section)
     let isChapter = !String(sectionName).includes(".")
 

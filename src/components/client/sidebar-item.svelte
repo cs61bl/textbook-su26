@@ -69,7 +69,7 @@
 <div class={classList} on:click={handleClick}>
     <div
         class="section"
-        style={Math.floor(Number(item.section)) == 0 ? "display:none" : ""}
+        style={Math.floor(Number(item.section)) < 1 ? "display:none" : ""}
     >
         {item.section}
     </div>

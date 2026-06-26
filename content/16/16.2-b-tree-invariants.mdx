@@ -1,0 +1,14 @@
+---
+title: "B-Tree Invariants"
+section: 16.2
+slug: b-tree-invariants
+---
+
+## B-Tree Invariants
+
+Because of the way B-Trees are constructed, they have two invariants:
+
+1. All leaves are the same distance from the root.
+2. A non-leaf node with k items must have exactly k + 1 children.
+
+These two invariants guarantee a "bushy" tree with $$\log N$$ height.
